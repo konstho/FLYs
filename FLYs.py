@@ -11,7 +11,6 @@ connection = mysql.connector.connect(
 )
 
 screen_name = str(input("Syötä käyttäjänimesi: "))
-points = 0
 
 airports = {1: "FR-0321",
             2: "EFWB",
@@ -24,22 +23,41 @@ airports = {1: "FR-0321",
             9: "YSCB",
             10: "MX-1544"}
 
-selected_country = random.randint(1, 10)
+upperlimit = 10
+points = 0
+wrong = 0
 
-sql_1 = f"select name from airport where ident = '{airports[selected_country]}' "
+while points != 10:
 
-cursor = connection.cursor()
-cursor.execute(sql_1)
-result1 = cursor.fetchone()
+    selected_airport = random.randint(1, upperlimit)
 
-sql_2 = f"select country.name from country left join airport on airport.iso_country = country.iso_country where ident = '{airports[selected_country]}'"
+    sql_1 = f"select name from airport where ident = '{airports[selected_airport]}'"
 
-cursor = connection.cursor()
-cursor.execute(sql_2)
-result2 = cursor.fetchone()
+    cursor = connection.cursor()
+    cursor.execute(sql_1)
+    result1 = cursor.fetchone()
 
-for i in result1:
-     print(i)
+    for airport in result1:
+        print(f"Missä maassa sijaitsee {airport}?")
 
-for i in result2:
-    print(i)
+        sql_2 = f"select country.name from country left join airport on airport.iso_country = country.iso_country where ident = '{airports[selected_airport]}'"
+
+        cursor = connection.cursor()
+        cursor.execute(sql_2)
+        result2 = cursor.fetchone()
+
+        guess = str(input(""))
+
+        for country in result2:
+            if guess == country:
+                points += 1
+                upperlimit -= 1
+                print("Oikein!")
+
+            else:
+                print("Väärin!")
+                wrong += 1
+
+    if wrong == 3:
+        print("Hävisit!")
+        break
