@@ -23,13 +23,15 @@ airports = {1: "FR-0321",
             9: "YSCB",
             10: "MX-1544"}
 
-upperlimit = 10
+upperlimit = len(airports.keys())
 points = 0
 wrong = 0
 
+
+
 while points != 10:
 
-    selected_airport = random.randint(1, upperlimit)
+    selected_airport = random.choice(airports.keys())
 
     sql_1 = f"select name from airport where ident = '{airports[selected_airport]}'"
 
@@ -51,7 +53,7 @@ while points != 10:
         for country in result2:
             if guess == country:
                 points += 1
-                upperlimit -= 1
+                airports.pop(selected_airport)
                 print("Oikein!")
 
             else:
