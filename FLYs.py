@@ -12,28 +12,27 @@ connection = mysql.connector.connect(
 
 screen_name = str(input("Syötä käyttäjänimesi: "))
 
-airports = {1: "FR-0321",
-            2: "EFWB",
-            3: "LIRF",
-            4: "HCMM",
-            5: "CU-0007",
-            6: "GMMT",
-            7: "EGXG",
-            8: "MVJ",
-            9: "YSCB",
-            10: "MX-1544"}
+airports = ["FR-0321",
+            "EFWB",
+            "LIRF",
+            "HCMM",
+            "CU-0007",
+            "GMMT",
+            "EGXG",
+            "MVJ",
+            "YSCB",
+            "MX-1544"]
 
-upperlimit = len(airports.keys())
+upperlimit = len(airports)
 points = 0
 wrong = 0
 
 
-
 while points != 10:
 
-    selected_airport = random.choice(airports.keys())
+    selected_airport = random.choice(airports)
 
-    sql_1 = f"select name from airport where ident = '{airports[selected_airport]}'"
+    sql_1 = f"select name from airport where ident = '{selected_airport}'"
 
     cursor = connection.cursor()
     cursor.execute(sql_1)
@@ -42,7 +41,7 @@ while points != 10:
     for airport in result1:
         print(f"Missä maassa sijaitsee {airport}?")
 
-        sql_2 = f"select country.name from country left join airport on airport.iso_country = country.iso_country where ident = '{airports[selected_airport]}'"
+        sql_2 = f"select country.name from country left join airport on airport.iso_country = country.iso_country where ident = '{selected_airport}'"
 
         cursor = connection.cursor()
         cursor.execute(sql_2)
@@ -51,15 +50,21 @@ while points != 10:
         guess = str(input(""))
 
         for country in result2:
-            if guess == country:
-                points += 1
-                airports.pop(selected_airport)
-                print("Oikein!")
-
-            else:
-                print("Väärin!")
+            while guess != country:
                 wrong += 1
+                print("Väärin. Arvaa uudelleen!\n"
+                      f"Yrityksiä jäljellä: {3 - wrong}")
+                # print("Vihje") Tähän vihje.
+                guess = str(input(""))
 
-    if wrong == 3:
-        print("Hävisit!")
-        break
+                if wrong == 2:
+                    print("Hävisit!")
+                    break
+
+                if guess == country:
+                    points += 1
+                    airports.remove(selected_airport)
+                    print("Oikein!")
+                    break
+
+
