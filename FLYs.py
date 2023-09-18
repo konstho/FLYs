@@ -29,7 +29,11 @@ wrong = 0
 
 
 while points != 10:
-
+    
+    if wrong == 2:
+        print("Hävisit!")
+        break
+        
     selected_airport = random.choice(airports)
 
     sql_1 = f"select name from airport where ident = '{selected_airport}'"
@@ -50,21 +54,17 @@ while points != 10:
         guess = str(input(""))
 
         for country in result2:
-            while guess != country:
+            if guess != country and wrong != 2:
                 wrong += 1
                 print("Väärin. Arvaa uudelleen!\n"
                       f"Yrityksiä jäljellä: {3 - wrong}")
                 # print("Vihje") Tähän vihje.
                 guess = str(input(""))
 
-                if wrong == 2:
-                    print("Hävisit!")
-                    break
-
-                if guess == country:
-                    points += 1
-                    airports.remove(selected_airport)
-                    print("Oikein!")
-                    break
+            if guess == country:
+                points += 1
+                airports.remove(selected_airport)
+                print("Oikein!")
+                break
 
 
