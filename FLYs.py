@@ -53,13 +53,14 @@ vihje2 = {
 upperlimit = len(airports)
 points = 0
 wrong = 0
-
+max = 10
 
 while points != 10:
 
     if wrong == 2:
         print("\n"
               "Hävisit!")
+        print(f"Pisteet: {points} / {max}")
         break
 
     selected_airport = random.choice(airports)
@@ -100,9 +101,10 @@ while points != 10:
                 points += 1
                 airports.remove(selected_airport)
                 print("Oikein!")
+                print("\n")
                 wrong = 0
                 break
 
 else:
     print("\n"
-          "Voitit!")
+          "Voitit!")                                                                                                                                                 
