@@ -54,15 +54,19 @@ while points != 10:
         guess = str(input(""))
 
         for country in result2:
-            while guess != country and wrong != 2:
+            while guess.casefold() != country.casefold() and wrong != 2:
                 wrong += 1
                 print("Väärin. Arvaa uudelleen!\n"
                       f"Yrityksiä jäljellä: {3 - wrong}")
                 # print("Vihje") Tähän vihje.
                 guess = str(input(""))
 
-            if guess == country:
+            if guess.casefold() == country.casefold():
                 points += 1
                 airports.remove(selected_airport)
                 print("Oikein!")
                 break
+                
+else:
+    print("Voitit!")
+    
