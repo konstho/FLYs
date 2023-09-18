@@ -6,7 +6,7 @@ connection = mysql.connector.connect(
     port=3306,
     database="flight_game",
     user="root",
-    password="1390",
+    password="Qabone1.",
     autocommit=True
 )
 
@@ -29,11 +29,11 @@ wrong = 0
 
 
 while points != 10:
-    
+
     if wrong == 2:
         print("Hävisit!")
         break
-        
+
     selected_airport = random.choice(airports)
 
     sql_1 = f"select name from airport where ident = '{selected_airport}'"
@@ -54,7 +54,7 @@ while points != 10:
         guess = str(input(""))
 
         for country in result2:
-            if guess != country and wrong != 2:
+            while guess != country and wrong != 2:
                 wrong += 1
                 print("Väärin. Arvaa uudelleen!\n"
                       f"Yrityksiä jäljellä: {3 - wrong}")
@@ -66,5 +66,3 @@ while points != 10:
                 airports.remove(selected_airport)
                 print("Oikein!")
                 break
-
-
