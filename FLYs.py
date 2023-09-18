@@ -6,37 +6,61 @@ connection = mysql.connector.connect(
     port=3306,
     database="flight_game",
     user="root",
-    password="Qabone1.",
+    password="1390",
     autocommit=True
 )
 
 screen_name = str(input("Syötä käyttäjänimesi: "))
 
-airports = ["FR-0321",
-            "EFWB",
-            "LIRF",
-            "HCMM",
-            "CU-0007",
-            "GMMT",
-            "EGXG",
-            "MVJ",
-            "YSCB",
-            "MX-1544"]
+airports = {1: "FR-0321",
+            2: "EFWB",
+            3: "LIRF",
+            4: "HCMM",
+            5: "CU-0007",
+            6: "GMMT",
+            7: "EGXG",
+            8: "MVJ",
+            9: "YSCB",
+            10: "MX-1544"}
 
-upperlimit = len(airports)
+upperlimit = 10
 points = 0
 wrong = 0
+
+vihje1 = {
+    "FR-0321": "Eurooppa",
+    "EFWB": "Eurooppa",
+    "LIRF": "Eurooppa",
+    "HCMM": "Itä-Afrikka",
+    "CU-0007": "Karibian alue",
+    "GMMT": "Pohjois-Afrikka",
+    "EGXG": "Eurooppa",
+    "MVJ": "Pohjois-Amerikka",
+    "RJTT": "Aasia",
+    "MX-1544": "Pohjois-Amerikka",
+}
+
+vihje2 = {
+    "FR-0321": "Eiffel-torni",
+    "EFWB": "Vohvelit ja kalja",
+    "LIRF": "Pizza",
+    "HCMM": "Merirosvot",
+    "CU-0007": "Sikarit ja lämpö",
+    "GMMT": "Tee",
+    "EGXG": "Harry Potter",
+    "MVJ": "Aseita ja liikalihavuus",
+    "RJTT": "Anime",
+    "MX-1544": "Tacos"
+}
 
 
 while points != 10:
 
-    if wrong == 2:
-        print("Hävisit!")
-        break
+    selected_airport = random.randint(1, upperlimit)
 
-    selected_airport = random.choice(airports)
+    sql_1 = f"select name from airport where ident = '{airports[selected_airport]}'"
 
-    sql_1 = f"select name from airport where ident = '{selected_airport}'"
+    airport_koodi = airports[selected_airport]
 
     cursor = connection.cursor()
     cursor.execute(sql_1)
@@ -45,7 +69,7 @@ while points != 10:
     for airport in result1:
         print(f"Missä maassa sijaitsee {airport}?")
 
-        sql_2 = f"select country.name from country left join airport on airport.iso_country = country.iso_country where ident = '{selected_airport}'"
+        sql_2 = f"select country.name from country left join airport on airport.iso_country = country.iso_country where ident = '{airports[selected_airport]}'"
 
         cursor = connection.cursor()
         cursor.execute(sql_2)
@@ -54,19 +78,17 @@ while points != 10:
         guess = str(input(""))
 
         for country in result2:
-            while guess.casefold() != country.casefold() and wrong != 2:
-                wrong += 1
-                print("Väärin. Arvaa uudelleen!\n"
-                      f"Yrityksiä jäljellä: {3 - wrong}")
-                # print("Vihje") Tähän vihje.
-                guess = str(input(""))
-
-            if guess.casefold() == country.casefold():
+            if guess == country:
                 points += 1
-                airports.remove(selected_airport)
+                upperlimit -= 1
                 print("Oikein!")
-                break
-                
-else:
-    print("Voitit!")
-    
+
+            else:
+                print("Väärin!")
+                if airport_koodi in vihje1:
+                    print(f"Vihje: Tämä lentokenttä sijaitsee maanosassa {vihje1[airport_koodi]}")
+                wrong += 1
+
+    if wrong == 3:
+        print("Hävisit!")
+        break
