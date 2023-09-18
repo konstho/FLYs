@@ -1,5 +1,6 @@
-import mysql.connector
 import random
+
+import mysql.connector
 
 connection = mysql.connector.connect(
     host="localhost",
@@ -20,8 +21,34 @@ airports = ["FR-0321",
             "GMMT",
             "EGXG",
             "MVJ",
-            "YSCB",
+            "RJTT",
             "MX-1544"]
+
+vihje1 = {
+    "FR-0321": "Eurooppa",
+    "EFWB": "Eurooppa",
+    "LIRF": "Eurooppa",
+    "HCMM": "Itä-Afrikka",
+    "CU-0007": "Karibian alue",
+    "GMMT": "Pohjois-Afrikka",
+    "EGXG": "Eurooppa",
+    "MVJ": "Pohjois-Amerikka",
+    "RJTT": "Aasia",
+    "MX-1544": "Pohjois-Amerikka",
+}
+
+vihje2 = {
+    "FR-0321": "Eiffel-torni",
+    "EFWB": "Vohvelit ja kalja",
+    "LIRF": "Pizza",
+    "HCMM": "Merirosvot",
+    "CU-0007": "Sikarit ja lämpö",
+    "GMMT": "Tee",
+    "EGXG": "Harry Potter",
+    "MVJ": "Aseita ja liikalihavuus",
+    "RJTT": "Anime",
+    "MX-1544": "Tacos"
+}
 
 upperlimit = len(airports)
 points = 0
@@ -30,9 +57,16 @@ wrong = 0
 
 while points != 10:
 
+    if wrong == 2:
+        print("\n"
+              "Hävisit!")
+        break
+
     selected_airport = random.choice(airports)
 
     sql_1 = f"select name from airport where ident = '{selected_airport}'"
+
+    airport_koodi = selected_airport
 
     cursor = connection.cursor()
     cursor.execute(sql_1)
@@ -50,21 +84,25 @@ while points != 10:
         guess = str(input(""))
 
         for country in result2:
-            while guess != country:
+            while guess.casefold() != country.casefold() and wrong != 2:
                 wrong += 1
                 print("Väärin. Arvaa uudelleen!\n"
                       f"Yrityksiä jäljellä: {3 - wrong}")
-                # print("Vihje") Tähän vihje.
-                guess = str(input(""))
+                if wrong == 1:
+                    print(f"Vihje: Tämä lentokenttä sijaitsee maanosassa: {vihje1[airport_koodi]}")
 
                 if wrong == 2:
-                    print("Hävisit!")
-                    break
+                    print(f"Vihje: Tunnistettavia asioita tästä maasta: {vihje2[airport_koodi]}")
 
-                if guess == country:
-                    points += 1
-                    airports.remove(selected_airport)
-                    print("Oikein!")
-                    break
+                guess = str(input(""))
 
+            if guess.casefold() == country.casefold():
+                points += 1
+                airports.remove(selected_airport)
+                print("Oikein!")
+                wrong = 0
+                break
 
+else:
+    print("\n"
+          "Voitit!")
