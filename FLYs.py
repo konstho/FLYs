@@ -52,14 +52,30 @@ airport_query = "SELECT name FROM airport WHERE type = 'large_airport' ORDER BY 
 cursora = connection.cursor()
 cursora.execute(airport_query)
 airport_name = cursora.fetchone()
+
 if airport_name:
     airport_name = airport_name[0]
     print(f"Random large airport: {airport_name}")
+    print(f"country: {countryname(airport_name)}")
 
-    # Print additional information using the defined functions
-    print("Country:", countryname(airport_name))
-    print("Hint 1 (Continent):", hint1(airport_name))
-    print("Hint 2 (Municipality):", hint2(airport_name))
+wrong = 0
+guess = str.casefold(input("Input your guess: "))
+
+while guess != str.casefold(countryname(airport_name)):
+    print("\n"
+          "Your guess was wrong! Try again: \n"
+          "")
+    wrong += 1
+    if wrong == 1:
+        print(hint1(airport_name))
+        guess = input("Syötteesi oli väärin! Kokeilie uudestaan: ")
+    if guess == 2:
+        print(hint2(airport_name))
+        guess = input("Syötteesi oli väärin! Kokeilie uudestaan: ")
+
+else:
+    print("Oikein!")
+    wrong = 0
 
 # Close the MySQL connection
 connection.close()
