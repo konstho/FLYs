@@ -102,6 +102,6 @@ def playgame():
         else:
             print("Correct!")
             score += 1
-            airport_num =+ 1
+            airport_num += 1
             wrong = 0
             airport_name = airport()
