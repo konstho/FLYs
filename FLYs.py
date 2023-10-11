@@ -2,8 +2,10 @@ import game_logic as game
 import game_state as data
 import user_management as user
 
+print("Welcome!")
+
 while True:
-    print("Welcome! Choose an action.\n")
+    print("Choose an action.")
     print("1. Log in to your account")
     print("2. Register a new account\n")
 
@@ -20,12 +22,8 @@ while True:
         # game_state = data.get_existing_gamestate(userid)
         game_state_id = data.get_existing_game_state_id(userid)
 
-        while auth is not True:
-            print("Wrong username or password. Try again.\n")
-            username = input("Input your username: ")
-            password = input("Input your password: ")
-            userid = user.log_in(username, password)
-            auth = user.authenticate(username, password)
+        if auth is not True:
+            print("Wrong username or password.\n")
 
         else:
             break
@@ -58,4 +56,5 @@ while choice != 1 or choice != 3:
 
     # If statement to exit the game if 3 is inputted at the starting prompt
     if choice == "3":
+        print("\nGoodbye!")
         exit()
