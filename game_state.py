@@ -18,27 +18,26 @@ def get_existing_gamestate(userid):
         (userid,),
     )
     game_state = cursor.fetchone()
-    return game_state[0] if game_state else None
+    return game_state if game_state else None
 
 
 def get_existing_game_state_id(userid):
     cursor = connection.cursor(buffered=True)
     cursor.execute("select id from game_state where user_id = %s", (userid,))
     game_state_id = cursor.fetchone()
-    return game_state_id if game_state_id else None
+    return game_state_id[0] if game_state_id else None
 
 
 def update_gamestate(score, total_incorrect, current_incorrect, airport_ident, userid):
     cursor = connection.cursor(buffered=True)
     cursor.execute(
-        "UPDATE game_state SET score = %s, total_incorrect = %s, current_incorrect = %s, airport_ident = %s where user_id = %s",
-        (score, total_incorrect, current_incorrect, airport_ident, userid),
+        f"UPDATE game_state SET score = '{score}', total_incorrect = '{total_incorrect}', current_incorrect = '{current_incorrect}', airport_ident = '{airport_ident}' where user_id = '{userid}'"
     )
 
 
-def insert_into_selected_airports(game_state_id, airport_ident):
+def insert_into_selected_airports(airport_ident, game_state_id):
     cursor = connection.cursor(buffered=True)
     cursor.execute(
-        "INSERT INTO selected_airports (airport_ident) VALUES (%s) where game_state_id = %s",
-        (airport_ident, game_state_id),
-    )
+        f"INSERT INTO selected_airports (airport_ident, game_state_id) VALUES ('{airport_ident}', {game_state_id})"
+        )
+

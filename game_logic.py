@@ -5,8 +5,7 @@ from sql_connection import connection
 def get_random_airport(game_state_id):
     """Gets random airport from flight_game database"""
     airport_query = (
-        "SELECT ident FROM airport WHERE type = 'large_airport' AND ident NOT IN (SELECT airport_ident FROM selected_airports where game_state_id = %s) ORDER BY RAND() LIMIT 1",
-        (game_state_id,),
+        f"SELECT ident FROM airport WHERE type = 'large_airport' AND ident NOT IN (SELECT airport_ident FROM selected_airports where game_state_id = '{game_state_id}') ORDER BY RAND() LIMIT 1"
     )
     cursor = connection.cursor(buffered=True)
     cursor.execute(airport_query)
@@ -20,20 +19,6 @@ def get_airport_name(airport):
     cursor.execute("SELECT name FROM airport where ident = %s", (airport,))
     airport_name = cursor.fetchone()
     return airport_name[0] if airport_name else None
-
-
-# def set_selected(airport_name):
-#     """Prevents the same airport from being chosen twice"""
-#     update_query = f""
-#     cursor = connection.cursor()
-#     cursor.execute(update_query)
-
-
-# def reset_selected():
-#     """Resets already chosen airports"""
-#     reset = f"update airport set selected = false"
-#     cursor = connection.cursor(buffered=True)
-#     cursor.execute(reset)
 
 
 def get_airport_country(airport_name):
@@ -63,25 +48,26 @@ def get_municipality_hint(airport_name):
     return hint[0] if hint else None
 
 
-def insert_into_leaderboard(userid, score):
+def upsert_into_leaderboard(userid, score):
     """Inserts score from played game into leaderboard"""
     cursor = connection.cursor(buffered=True)
+    cursor.execute(f"select username from user where id = '{userid}'")
+    name = cursor.fetchone()
     cursor.execute(
-        "INSERT INTO leaderboard (userid, name, score) VALUES (%s, %s)",
-        (userid, score),
+        "INSERT INTO leaderboard (user_id, name, score) VALUES (%s, %s, %s) ON DUPLICATE KEY UPDATE score = %s",
+        (userid, name[0], score, score),
     )
-    leaderboard = cursor.fetchall()
-    for row in leaderboard:
-        print(row)
 
 
 def get_leaderboard():
     """Get leaderboard information"""
-    leaderboard_query = "SELECT distinct userid, name, score, RANK() OVER(ORDER BY score DESC) AS ranking from leaderboard, user where name is (select username from user where id = userid)"
+    leaderboard_query = "SELECT distinct user_id, name, score, RANK() OVER(ORDER BY score DESC) AS ranking from leaderboard"
     cursor = connection.cursor(buffered=True)
     cursor.execute(leaderboard_query)
     result = cursor.fetchall()
-    return result if result else None
+    print("User ID   Username   Score   Rank")
+    for row in result:
+        print(f"{row[0]} {row[1]} {row[2]} {row[3]}")
 
 
 def playgame(userid, game_state_id):
@@ -106,7 +92,7 @@ def playgame(userid, game_state_id):
         print("")
         print(f"Airport: {score + 1 } / 439\n")
         print(f"What country is this airport located in: {airport_name}")
-        print(f"To exit and save your game, type 'quit'.\n")
+        print(f"To save your game and exit to main menu, type 'quit'.\n")
         country_name = str.casefold(get_airport_country(airport_name))
         print(country_name)
         user_input = input("Input your guess: ").casefold()
@@ -119,7 +105,7 @@ def playgame(userid, game_state_id):
                 airport,
                 userid,
             )
-            insert_into_leaderboard(userid, score)
+            upsert_into_leaderboard(userid, score)
             print("Thank you for playing!")
             break
 
@@ -149,9 +135,10 @@ def playgame(userid, game_state_id):
             print("Correct!")
             score += 1
             current_incorrect = 0
+
             airport = get_random_airport(game_state_id)
             airport_name = get_airport_name(airport)
             data.insert_into_selected_airports(airport, game_state_id)
 
-    if score == 439:
-        print("Congratulations! You beat the game!")
+        if score == 439:
+            print("Congratulations! You beat the game!")

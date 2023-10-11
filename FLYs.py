@@ -17,7 +17,7 @@ while True:
 
         userid = user.log_in(username, password)
         auth = user.authenticate(username, password)
-        game_state = data.get_existing_gamestate(userid)
+        # game_state = data.get_existing_gamestate(userid)
         game_state_id = data.get_existing_game_state_id(userid)
 
         while auth is not True:
@@ -33,15 +33,14 @@ while True:
     elif choice == "2":
         new_username = input("Input new username: ")
         new_password = input("input password: ")
-        print("\n")
+        print("")
 
         new_userid = user.register(new_username, new_password)
         game_state_id = data.create_initial_gamestate(new_userid)
 
-print("")
-print("Welcome to Guess The Country! (Airport Edition)\n")
+print("Welcome to FLYs!\n")
 
-while input != 1 or input != 3:
+while choice != 1 or choice != 3:
     print("Options:")
     print("1. Start Game")
     print("2. View Leaderboard")
@@ -51,11 +50,11 @@ while input != 1 or input != 3:
 
     # If statement to play the game if 1 is inputted at the starting prompt
     if choice == "1":
-        game.playgame(userid, game_state)
+        game.playgame(userid, game_state_id)
 
     # If statement to print leaderboard to terminal if 2 is inputted at the starting prompt
     if choice == "2":
-        print(game.get_leaderboard())
+        game.get_leaderboard()
 
     # If statement to exit the game if 3 is inputted at the starting prompt
     if choice == "3":
