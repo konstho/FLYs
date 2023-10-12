@@ -64,9 +64,9 @@ def get_leaderboard():
     leaderboard_query = "SELECT distinct user_id, name, score, RANK() OVER(ORDER BY score DESC) AS ranking from leaderboard"
     cursor = connection.cursor(buffered=True)
     cursor.execute(leaderboard_query)
-    result = cursor.fetchall()
+    leaderboard_data = cursor.fetchall()
     print("User ID   Username   Score   Rank")
-    for row in result:
+    for row in leaderboard_data:
         print(f"{row[0]} {row[1]} {row[2]} {row[3]}")
 
 
