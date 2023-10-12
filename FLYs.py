@@ -38,12 +38,12 @@ while True:
 
 print("Welcome to FLYs!\n")
 
-while choice != 1 or choice != 3:
+while choice != 1 or choice != 4:
     print("Options:")
     print("1. Start Game")
     print("2. View Leaderboard")
-    print("3. Quit\n")
-
+    print("3. Instructions")
+    print("4. Quit\n")
     choice = input("Enter your choice (1/2/3): \n")
 
     # If statement to play the game if 1 is inputted at the starting prompt
@@ -54,7 +54,17 @@ while choice != 1 or choice != 3:
     if choice == "2":
         game.get_leaderboard()
 
+    # If statement to print instructions of the game to terminal if 3 is inputted at the starting prompt.
+    elif choice == "3":
+        print("\nInstructions:\n")
+        print("1. Start the game and guess the country of the given airport.")
+        print("2. Beat the game by guessing 439 countries correctly.")
+        print("3. When inputting a wrong guess, you will recieve a hint. This caps at 2 hints.")
+        print("   - The first hint is the continent where the airport is located.")
+        print("   - The second hint is the municipality of the airport.")
+        print("4. View the leaderboard to see how you compare to other players.\n")
+
     # If statement to exit the game if 3 is inputted at the starting prompt
-    if choice == "3":
+    if choice == "4":
         print("\nGoodbye!")
         exit()

@@ -4,7 +4,7 @@ from sql_connection import connection
 def create_initial_gamestate(userid):
     cursor = connection.cursor(buffered=True)
     cursor.execute(
-        "INSERT INTO game_state (user_id, score, total_incorrect, current_incorrect, airport_ident) VALUES (%s, 0, 0, 0, NULL) RETURNING id",
+        "INSERT INTO game_state (user_id, score, total_incorrect, current_incorrect, airport_ident, total_guesses) VALUES (%s, 0, 0, 0, NULL, 0) RETURNING id",
         (userid,),
     )
     game_state_id = cursor.fetchone()
@@ -14,7 +14,7 @@ def create_initial_gamestate(userid):
 def get_existing_gamestate(userid):
     cursor = connection.cursor(buffered=True)
     cursor.execute(
-        "SELECT score, total_incorrect, current_incorrect, airport_ident FROM game_state where user_id = %s",
+        "SELECT score, total_incorrect, current_incorrect, airport_ident, total_guesses FROM game_state where user_id = %s",
         (userid,),
     )
     game_state = cursor.fetchone()
@@ -28,10 +28,10 @@ def get_existing_game_state_id(userid):
     return game_state_id[0] if game_state_id else None
 
 
-def update_gamestate(score, total_incorrect, current_incorrect, airport_ident, userid):
+def update_gamestate(score, total_incorrect, current_incorrect, airport_ident, userid, total_guesses):
     cursor = connection.cursor(buffered=True)
     cursor.execute(
-        f"UPDATE game_state SET score = '{score}', total_incorrect = '{total_incorrect}', current_incorrect = '{current_incorrect}', airport_ident = '{airport_ident}' where user_id = '{userid}'"
+        f"UPDATE game_state SET score = '{score}', total_incorrect = '{total_incorrect}', current_incorrect = '{current_incorrect}', airport_ident = '{airport_ident}', total_guesses = '{total_guesses}' where user_id = '{userid}'"
     )
 
 

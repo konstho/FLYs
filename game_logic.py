@@ -48,26 +48,35 @@ def get_municipality_hint(airport_name):
     return hint[0] if hint else None
 
 
-def upsert_into_leaderboard(userid, score):
+def upsert_into_leaderboard(userid, score, total_guesses):
     """Inserts score from played game into leaderboard"""
     cursor = connection.cursor(buffered=True)
     cursor.execute(f"select username from user where id = '{userid}'")
     name = cursor.fetchone()
     cursor.execute(
-        "INSERT INTO leaderboard (user_id, name, score) VALUES (%s, %s, %s) ON DUPLICATE KEY UPDATE score = %s",
-        (userid, name[0], score, score),
+        "INSERT INTO leaderboard (user_id, name, score, total_guesses) VALUES (%s, %s, %s, %s) ON DUPLICATE KEY UPDATE score = %s, total_guesses = %s",
+        (userid, name[0], score, total_guesses, score, total_guesses),
     )
 
 
 def get_leaderboard():
     """Get leaderboard information"""
-    leaderboard_query = "SELECT distinct user_id, name, score, RANK() OVER(ORDER BY score DESC) AS ranking from leaderboard"
+    leaderboard_query = """
+        SELECT user_id, name, score, (score / total_guesses) * 100 AS accuracy, 
+            RANK() OVER (ORDER BY score DESC, (score / total_guesses) DESC) AS ranking 
+        FROM leaderboard 
+        LIMIT 10
+    """
     cursor = connection.cursor(buffered=True)
     cursor.execute(leaderboard_query)
     leaderboard_data = cursor.fetchall()
-    print("User ID   Username   Score   Rank")
+
+    print("\nLeaderboard")
+    print("---------------------------------------------------------")
+    print("User ID   |  Username   |    Score    |   Accuracy   |  Rank")
+    print("---------------------------------------------------------")
     for row in leaderboard_data:
-        print(f"{row[0]} {row[1]} {row[2]} {row[3]}")
+        print(f"{row[0]:<9} |  {row[1]:<10} | {row[2]:<12}| {row[3]:.2f}%       | {row[4]}")
 
 
 def playgame(userid, game_state_id):
@@ -78,6 +87,7 @@ def playgame(userid, game_state_id):
         total_incorrect,
         current_incorrect,
         airport_ident,
+        total_guesses
     ) = data.get_existing_gamestate(userid)
 
     if airport_ident is not None:
@@ -97,6 +107,9 @@ def playgame(userid, game_state_id):
         print(country_name)
         user_input = input("Input your guess: ").casefold()
 
+        if user_input != "quit":
+            total_guesses += 1
+
         if user_input == "quit":
             data.update_gamestate(
                 score,
@@ -104,8 +117,9 @@ def playgame(userid, game_state_id):
                 current_incorrect,
                 airport,
                 userid,
+                total_guesses
             )
-            upsert_into_leaderboard(userid, score)
+            upsert_into_leaderboard(userid, score, total_guesses)
             print("Thank you for playing!")
             break
 
@@ -114,22 +128,47 @@ def playgame(userid, game_state_id):
             current_incorrect += 1
             total_incorrect += 1
 
+            continent_hint = get_continent_hint(airport_name)
+
+            if continent_hint == "OC":
+                continent_hint = "Oceania"
+
+            elif continent_hint == "EU":
+                continent_hint = "Europe"
+
+            elif continent_hint == "NA":
+                continent_hint = "North America"
+
+            elif continent_hint == "SA":
+                continent_hint = "South America"
+
+            elif continent_hint == "AF":
+                continent_hint = "Africa"
+
+            elif continent_hint == "AN":
+                continent_hint = "Antarctica"
+
+            elif continent_hint == "AS":
+                continent_hint = "Asia"
+
             if current_incorrect == 1:
-                print(
-                    f"Here is your first hint! This country is located in {get_continent_hint(airport_name)}\n"
-                )
+                print("\n" + "=" * 50)
+                print("Here is your first hint!")
+                print(f"This country is located in {continent_hint}")
+                print("=" * 50 + "\n")
 
             if current_incorrect == 2:
-                print(
-                    f"Here is your second hint! This airport is located in {get_municipality_hint(airport_name)}\n"
-                )
-
-            if current_incorrect == 3:
-                print("You've used up all your hints.\n")
+                print("\n" + "=" * 50)
+                print("Here is your second hint!")
+                print(f"This airport is located in {get_municipality_hint(airport_name)}")
+                print("=" * 50 + "\n")
 
             if current_incorrect > 2:
-                print(f"Continent: {get_continent_hint(airport_name)}")
-                print(f"City: {get_municipality_hint(airport_name)}\n")
+                print("Hints: ")
+                print("\n" + "=" * 50)
+                print(f"Continent: {continent_hint}")
+                print(f"City: {get_municipality_hint(airport_name)}")
+                print(f"=" * 50)
 
         else:
             print("Correct!")
@@ -141,4 +180,4 @@ def playgame(userid, game_state_id):
             data.insert_into_selected_airports(airport, game_state_id)
 
         if score == 439:
-            print("Congratulations! You have won the game!")
+            print("Congratulations! You won the game!")
