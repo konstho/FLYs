@@ -141,4 +141,4 @@ def playgame(userid, game_state_id):
             data.insert_into_selected_airports(airport, game_state_id)
 
         if score == 439:
-            print("Congratulations! You beat the game!")
+            print("Congratulations! You have won the game!")
