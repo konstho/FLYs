@@ -7,6 +7,6 @@ connection = mysql.connector.connect(
     port=3306,
     database="flight_game",
     user="root",
-    password="1390",
+    password="2311",
     autocommit=True,
 )

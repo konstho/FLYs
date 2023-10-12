@@ -4,9 +4,7 @@ from sql_connection import connection
 
 def get_random_airport(game_state_id):
     """Gets random airport from flight_game database"""
-    airport_query = (
-        f"SELECT ident FROM airport WHERE type = 'large_airport' AND ident NOT IN (SELECT airport_ident FROM selected_airports where game_state_id = '{game_state_id}') ORDER BY RAND() LIMIT 1"
-    )
+    airport_query = f"SELECT ident FROM airport WHERE type = 'large_airport' AND ident NOT IN (SELECT airport_ident FROM selected_airports where game_state_id = '{game_state_id}') ORDER BY RAND() LIMIT 1"
     cursor = connection.cursor(buffered=True)
     cursor.execute(airport_query)
     airport = cursor.fetchone()
@@ -75,7 +73,9 @@ def get_leaderboard():
     print("User ID   |  Username   |    Score    |   Accuracy   |  Rank")
     print("---------------------------------------------------------------")
     for row in leaderboard_data:
-        print(f"{row[0]:<9} |  {row[1]:<10} | {row[2]:<12}| {row[3]:.1f}%       | {row[4]}")
+        print(
+            f"{row[0]:<9} |  {row[1]:<10} | {row[2]:<12}| {row[3]:.1f}%       | {row[4]}"
+        )
 
 
 def playgame(userid, game_state_id):
@@ -86,7 +86,7 @@ def playgame(userid, game_state_id):
         total_incorrect,
         current_incorrect,
         airport_ident,
-        total_guesses
+        total_guesses,
     ) = data.get_existing_gamestate(userid)
 
     if airport_ident is not None:
@@ -98,8 +98,39 @@ def playgame(userid, game_state_id):
 
     airport_name = get_airport_name(airport)
 
+    continent_hint = get_continent_hint(airport_name)
+    municipality_hint = get_municipality_hint(airport_name)
+
+    if continent_hint == "OC":
+        continent_hint = "Oceania"
+
+    elif continent_hint == "EU":
+        continent_hint = "Europe"
+
+    elif continent_hint == "NA":
+        continent_hint = "North America"
+
+    elif continent_hint == "SA":
+        continent_hint = "South America"
+
+    elif continent_hint == "AF":
+        continent_hint = "Africa"
+
+    elif continent_hint == "AN":
+        continent_hint = "Antarctica"
+
+    elif continent_hint == "AS":
+        continent_hint = "Asia"
+
+    if current_incorrect > 0:
+        print("Hints: ")
+        print("\n" + "=" * 50)
+        print(f"Continent: {continent_hint}")
+        if current_incorrect > 1:
+            print(f"City: {get_municipality_hint(airport_name)}")
+        print(f"=" * 50 + "\n")
+
     while score != 439:
-        print("")
         print(f"Airport: {score + 1 } / 439\n")
         print(f"What country is this airport located in: {airport_name}")
         print(f"To save your game and exit to main menu, type 'quit'.\n")
@@ -118,7 +149,7 @@ def playgame(userid, game_state_id):
                 current_incorrect,
                 airport,
                 userid,
-                total_guesses
+                total_guesses,
             )
             upsert_into_leaderboard(userid, score, total_guesses)
             print("\nThank you for playing!\n")
@@ -129,29 +160,6 @@ def playgame(userid, game_state_id):
             current_incorrect += 1
             total_incorrect += 1
 
-            continent_hint = get_continent_hint(airport_name)
-
-            if continent_hint == "OC":
-                continent_hint = "Oceania"
-
-            elif continent_hint == "EU":
-                continent_hint = "Europe"
-
-            elif continent_hint == "NA":
-                continent_hint = "North America"
-
-            elif continent_hint == "SA":
-                continent_hint = "South America"
-
-            elif continent_hint == "AF":
-                continent_hint = "Africa"
-
-            elif continent_hint == "AN":
-                continent_hint = "Antarctica"
-
-            elif continent_hint == "AS":
-                continent_hint = "Asia"
-
             if current_incorrect == 1:
                 print("\n" + "=" * 50)
                 print("Here is your first hint!")
@@ -161,7 +169,7 @@ def playgame(userid, game_state_id):
             if current_incorrect == 2:
                 print("\n" + "=" * 50)
                 print("Here is your second hint!")
-                print(f"This airport is located in {get_municipality_hint(airport_name)}")
+                print(f"This airport is located in {municipality_hint}")
                 print("=" * 50 + "\n")
 
             if current_incorrect > 2:
@@ -181,4 +189,8 @@ def playgame(userid, game_state_id):
             data.insert_into_selected_airports(airport, game_state_id)
 
         if score == 439:
-            print("Congratulations! You won the game!")
+            print("\nCongratulations! You won the game!\n")
+            print(
+                "If you want to play again using the same profile, you will have to delete your save data."
+            )
+            print("Caution as this will also override your leaderboard data\n")
