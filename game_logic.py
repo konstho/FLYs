@@ -72,9 +72,9 @@ def get_leaderboard():
     leaderboard_data = cursor.fetchall()
 
     print("\nLeaderboard")
-    print("---------------------------------------------------------")
+    print("---------------------------------------------------------------")
     print("User ID   |  Username   |    Score    |   Accuracy   |  Rank")
-    print("---------------------------------------------------------")
+    print("---------------------------------------------------------------")
     for row in leaderboard_data:
         print(f"{row[0]:<9} |  {row[1]:<10} | {row[2]:<12}| {row[3]:.2f}%       | {row[4]}")
 
