@@ -59,7 +59,7 @@ while choice != 1 or choice != 4:
         print("\nInstructions:\n")
         print("1. Start the game and guess the country of the given airport.")
         print("2. Beat the game by guessing 439 countries correctly.")
-        print("3. When inputting a wrong guess, you will recieve a hint. This caps at 2 hints.")
+        print("3. Upon inputting a wrong guess, you will receive a hint. This caps at 2 hints.")
         print("   - The first hint is the continent where the airport is located.")
         print("   - The second hint is the municipality of the airport.")
         print("4. View the leaderboard to see how you compare to other players.\n")
