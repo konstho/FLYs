@@ -70,13 +70,12 @@ def get_leaderboard():
     cursor = connection.cursor(buffered=True)
     cursor.execute(leaderboard_query)
     leaderboard_data = cursor.fetchall()
-
     print("\nLeaderboard")
     print("---------------------------------------------------------------")
     print("User ID   |  Username   |    Score    |   Accuracy   |  Rank")
     print("---------------------------------------------------------------")
     for row in leaderboard_data:
-        print(f"{row[0]:<9} |  {row[1]:<10} | {row[2]:<12}| {row[3]:.2f}%       | {row[4]}")
+        print(f"{row[0]:<9} |  {row[1]:<10} | {row[2]:<12}| {row[3]:.1f}%       | {row[4]}")
 
 
 def playgame(userid, game_state_id):
@@ -92,6 +91,7 @@ def playgame(userid, game_state_id):
 
     if airport_ident is not None:
         airport = airport_ident
+
     else:
         airport = get_random_airport(game_state_id)
         data.insert_into_selected_airports(airport, game_state_id)
@@ -104,6 +104,7 @@ def playgame(userid, game_state_id):
         print(f"What country is this airport located in: {airport_name}")
         print(f"To save your game and exit to main menu, type 'quit'.\n")
         country_name = str.casefold(get_airport_country(airport_name))
+        # prints country name in terminal for debugging purposes (USE IN DEBUGGING ONLY!)
         print(country_name)
         user_input = input("Input your guess: ").casefold()
 
@@ -120,7 +121,7 @@ def playgame(userid, game_state_id):
                 total_guesses
             )
             upsert_into_leaderboard(userid, score, total_guesses)
-            print("Thank you for playing!")
+            print("\nThank you for playing!\n")
             break
 
         if user_input != country_name:
