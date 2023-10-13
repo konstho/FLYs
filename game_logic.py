@@ -159,6 +159,29 @@ def playgame(userid, game_state_id):
             print("\nYour guess was wrong! Try again. \n")
             current_incorrect += 1
             total_incorrect += 1
+            continent_hint = get_continent_hint(airport_name)
+            municipality_hint = get_municipality_hint(airport_name)
+
+            if continent_hint == "OC":
+                continent_hint = "Oceania"
+
+            elif continent_hint == "EU":
+                continent_hint = "Europe"
+
+            elif continent_hint == "NA":
+                continent_hint = "North America"
+
+            elif continent_hint == "SA":
+                continent_hint = "South America"
+
+            elif continent_hint == "AF":
+                continent_hint = "Africa"
+
+            elif continent_hint == "AN":
+                continent_hint = "Antarctica"
+
+            elif continent_hint == "AS":
+                continent_hint = "Asia"
 
             if current_incorrect == 1:
                 print("\n" + "=" * 50)
