@@ -1,4 +1,5 @@
 import game_state as data
+from continent_name import get_continent_hint
 from sql_connection import connection
 
 
@@ -28,15 +29,6 @@ def get_airport_country(airport_name):
     return country[0] if country else None
 
 
-def get_continent_hint(airport_name):
-    """Provides continent hint"""
-    hint_query = f"SELECT continent FROM airport WHERE name = '{airport_name}'"
-    cursor = connection.cursor(buffered=True)
-    cursor.execute(hint_query)
-    hint = cursor.fetchone()
-    return hint[0] if hint else None
-
-
 def get_municipality_hint(airport_name):
     """Provides municipality hint"""
     hint_query = f"SELECT municipality FROM airport WHERE name = '{airport_name}'"
@@ -59,23 +51,26 @@ def upsert_into_leaderboard(userid, score, total_guesses):
 
 def get_leaderboard():
     """Get leaderboard information"""
-    leaderboard_query = """
+    cursor = connection.cursor(buffered=True)
+    leaderboard_query = f"""
         SELECT user_id, name, score, (score / total_guesses) * 100 AS accuracy, 
             RANK() OVER (ORDER BY score DESC, (score / total_guesses) DESC) AS ranking 
         FROM leaderboard 
         LIMIT 10
     """
-    cursor = connection.cursor(buffered=True)
     cursor.execute(leaderboard_query)
     leaderboard_data = cursor.fetchall()
     print("\nLeaderboard")
     print("---------------------------------------------------------------")
-    print("User ID   |  Username   |    Score    |   Accuracy   |  Rank")
+    print("User ID   |  Username   |  Score      |  Accuracy    |  Rank")
     print("---------------------------------------------------------------")
     for row in leaderboard_data:
-        print(
-            f"{row[0]:<9} |  {row[1]:<10} | {row[2]:<12}| {row[3]:.1f}%       | {row[4]}"
-        )
+        if row[3] is None:
+            continue
+        else:
+            print(
+                f"{row[0]:<9} |  {row[1]:<10} |  {row[2]:<11}|  {row[3]:<5.1f}%      |  {row[4]}"
+            )
 
 
 def playgame(userid, game_state_id):
@@ -101,33 +96,12 @@ def playgame(userid, game_state_id):
     continent_hint = get_continent_hint(airport_name)
     municipality_hint = get_municipality_hint(airport_name)
 
-    if continent_hint == "OC":
-        continent_hint = "Oceania"
-
-    elif continent_hint == "EU":
-        continent_hint = "Europe"
-
-    elif continent_hint == "NA":
-        continent_hint = "North America"
-
-    elif continent_hint == "SA":
-        continent_hint = "South America"
-
-    elif continent_hint == "AF":
-        continent_hint = "Africa"
-
-    elif continent_hint == "AN":
-        continent_hint = "Antarctica"
-
-    elif continent_hint == "AS":
-        continent_hint = "Asia"
-
     if current_incorrect > 0:
         print("Hints: ")
         print("\n" + "=" * 50)
         print(f"Continent: {continent_hint}")
         if current_incorrect > 1:
-            print(f"City: {get_municipality_hint(airport_name)}")
+            print(f"City: {municipality_hint}")
         print(f"=" * 50 + "\n")
 
     while score != 439:
@@ -136,7 +110,7 @@ def playgame(userid, game_state_id):
         print(f"To save your game and exit to main menu, type 'quit'.\n")
         country_name = str.casefold(get_airport_country(airport_name))
         # prints country name in terminal for debugging purposes (USE IN DEBUGGING ONLY!)
-        print(country_name)
+        # print(country_name)
         user_input = input("Input your guess: ").casefold()
 
         if user_input != "quit":
@@ -161,27 +135,6 @@ def playgame(userid, game_state_id):
             total_incorrect += 1
             continent_hint = get_continent_hint(airport_name)
             municipality_hint = get_municipality_hint(airport_name)
-
-            if continent_hint == "OC":
-                continent_hint = "Oceania"
-
-            elif continent_hint == "EU":
-                continent_hint = "Europe"
-
-            elif continent_hint == "NA":
-                continent_hint = "North America"
-
-            elif continent_hint == "SA":
-                continent_hint = "South America"
-
-            elif continent_hint == "AF":
-                continent_hint = "Africa"
-
-            elif continent_hint == "AN":
-                continent_hint = "Antarctica"
-
-            elif continent_hint == "AS":
-                continent_hint = "Asia"
 
             if current_incorrect == 1:
                 print("\n" + "=" * 50)
