@@ -52,10 +52,10 @@ def upsert_into_leaderboard(userid, score, total_guesses):
 def get_leaderboard():
     """Get leaderboard information"""
     cursor = connection.cursor(buffered=True)
-    leaderboard_query = f"""
-        SELECT user_id, name, score, (score / total_guesses) * 100 AS accuracy, 
-            RANK() OVER (ORDER BY score DESC, (score / total_guesses) DESC) AS ranking 
-        FROM leaderboard 
+    leaderboard_query = """
+        SELECT user_id, name, score, (score / total_guesses) * 100 AS accuracy,
+            RANK() OVER (ORDER BY score DESC, (score / total_guesses) DESC) AS ranking
+        FROM leaderboard
         LIMIT 10
     """
     cursor.execute(leaderboard_query)
@@ -69,13 +69,12 @@ def get_leaderboard():
             continue
         else:
             print(
-                f"{row[0]:<9} |  {row[1]:<10} |  {row[2]:<11}|  {row[3]:<5.1f}%      |  {row[4]}"
+                f"{row[0]:<9} |  {row[1]:<10} |  {row[2]:<11}|  {row[3]:<5.1f}%      |  {row[4]}",
             )
 
 
 def playgame(userid, game_state_id):
     """Starts the game"""
-
     (
         score,
         total_incorrect,
@@ -102,15 +101,15 @@ def playgame(userid, game_state_id):
         print(f"Continent: {continent_hint}")
         if current_incorrect > 1:
             print(f"City: {municipality_hint}")
-        print(f"=" * 50 + "\n")
+        print("=" * 50 + "\n")
 
     while score != 439:
         print(f"Airport: {score + 1 } / 439\n")
         print(f"What country is this airport located in: {airport_name}")
-        print(f"To save your game and exit to main menu, type 'quit'.\n")
+        print("To save your game and exit to main menu, type 'quit'.\n")
         country_name = str.casefold(get_airport_country(airport_name))
         # prints country name in terminal for debugging purposes (USE IN DEBUGGING ONLY!)
-        # print(country_name)
+        print(country_name)
         user_input = input("Input your guess: ").casefold()
 
         if user_input != "quit":
@@ -153,7 +152,7 @@ def playgame(userid, game_state_id):
                 print("\n" + "=" * 50)
                 print(f"Continent: {continent_hint}")
                 print(f"City: {get_municipality_hint(airport_name)}")
-                print(f"=" * 50)
+                print("=" * 50)
 
         else:
             print("Correct!")
@@ -165,8 +164,17 @@ def playgame(userid, game_state_id):
             data.insert_into_selected_airports(airport, game_state_id)
 
         if score == 439:
+            data.update_gamestate(
+                score,
+                total_incorrect,
+                current_incorrect,
+                airport,
+                userid,
+                total_guesses,
+            )
+            upsert_into_leaderboard(userid, score, total_guesses)
             print("\nCongratulations! You won the game!\n")
             print(
-                "If you want to play again using the same profile, you will have to delete your save data."
+                "If you want to play again using the same profile, you will have to delete your save data.",
             )
             print("Caution as this will also override your leaderboard data\n")
